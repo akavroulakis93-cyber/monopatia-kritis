@@ -1,5 +1,5 @@
 // Κρατά την εφαρμογή στο κινητό ώστε να ανοίγει χωρίς σήμα. Άλλαξε το V σε κάθε νέα έκδοση, και το T (εδώ και στο app.js) όταν αλλάζουν οι διαδρομές.
-const V = 'monopatia-3', T = 'monopatia-trails-4', F = ['./', 'index.html', 'app.js', 'data/crete.js', 'data/photos.js', 'data/species.js', 'data/cells.js', 'img/crete_relief.webp', 'img/crete_rocks.webp', 'img/hero.webp', 'img/icon.png', 'manifest.webmanifest'];
+const V = 'monopatia-4', T = 'monopatia-trails-5', F = ['./', 'index.html', 'app.js', 'data/crete.js', 'data/photos.js', 'data/species.js', 'data/cells.js', 'img/crete_relief.webp', 'img/crete_rocks.webp', 'img/hero.webp', 'img/icon.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== T).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
