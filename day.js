@@ -35,12 +35,12 @@ function draw(r, o, old) {
   $('wxo').innerHTML = `<div class="wx">${days.map(q => { const [i, n] = SKY(q), w = care(r, q); return `<article>${I(i)}<b>${q.k === td ? 'Σήμερα' : q.k === tm ? 'Αύριο' : new Date(q.k + 'T10:00:00Z').toLocaleDateString('el', { weekday: 'long', timeZone: TZ }).replace(/^./, c => c.toUpperCase())}: ${n.toLowerCase()}</b><span>${q.lo === q.hi ? q.hi : `${q.lo} έως ${q.hi}`}\u00a0°C, άνεμος έως ${q.w}\u00a0μποφόρ${q.p >= .2 ? `, ${/s/.test(q.s) ? 'χιόνι ή βροχή' : 'βροχή'} ${n1(q.p)}\u00a0mm` : ''}</span>${w.length ? `<p class="warn">${w.join(' ')}</p>` : ''}</article>`; }).join('')}</div><p class="src">Για το ψηλότερο σημείο, στα ${th(o.z)}\u00a0m, από τις 7 το πρωί ως τις 8 το βράδυ. ${old ? `Δεν έχεις σήμα, οπότε βλέπεις την πρόγνωση που είχες πάρει ${key.format(o.at) === td ? 'σήμερα' : 'πριν από σήμερα'} στις ${hm(o.at)}. ` : ''}Πρόγνωση: <a href="https://www.met.no">MET Norway</a>, CC BY 4.0. Δεν στέλνουμε τη δική σου θέση.</p>`; return true;
 }
 $('wxb').onclick = async () => {
-  const c = cur; if (!c) return; const b = $('wxb'); b.disabled = true; $('wxo').textContent = 'Φέρνω την πρόγνωση…';
+  const c = cur; if (!c) return; const b = $('wxb'); b.disabled = true; $('wxo').textContent = 'Φέρνω την πρόγνωση…'; const stop = new AbortController(), tid = setTimeout(() => stop.abort(), 15000);
   try {
-    const top = c.d.prof.reduce((a, q) => q[1] > a[1] ? q : a), z = Math.max(0, Math.round(top[1])), a = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${top[5].toFixed(3)}&lon=${top[4].toFixed(3)}&altitude=${z}`); if (!a.ok) throw Error(a.status);
+    if (navigator.onLine === false) throw 0; const top = c.d.prof.reduce((a, q) => q[1] > a[1] ? q : a), z = Math.max(0, Math.round(top[1])), a = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${top[5].toFixed(3)}&lon=${top[4].toFixed(3)}&altitude=${z}`, { signal: stop.signal }); if (!a.ok) throw Error(a.status);
     const o = { at: Date.now(), z, d: digest((await a.json()).properties.timeseries) }; WX[c.r.i] = o; WX = Object.fromEntries(Object.entries(WX).sort((a, b) => b[1].at - a[1].at).slice(0, 12)); store('monopatia-wx', WX); if (cur === c) draw(c.r, o);
   } catch { if (cur === c && !(WX[c.r.i] && draw(c.r, WX[c.r.i], 1))) $('wxo').textContent = 'Δεν ήρθε η πρόγνωση. Δοκίμασε ξανά όταν έχεις σήμα.'; }
-  b.disabled = false;
+  clearTimeout(tid); b.disabled = false;
 };
 
 /* χωριά όπου δεν φτάνει δρόμος */
